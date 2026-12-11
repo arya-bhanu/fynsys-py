@@ -7,3 +7,5 @@ venv/
 dist/
 build/
 .kiro
+__pycache__/
+*.pyc
