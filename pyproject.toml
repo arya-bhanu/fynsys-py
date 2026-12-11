@@ -1,0 +1,19 @@
+[project]
+name = "fynsys-py"
+version = "0.1.0"
+description = "Personal Financial System"
+readme = "README.md"
+authors = [
+    { name = "arya-bhanu", email = "aryacreative.dev@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.167.0",
+]
+
+[project.scripts]
+fynsys-py = "fynsys_py:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
