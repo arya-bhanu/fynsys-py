@@ -6,31 +6,31 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
 
 ## Tasks
 
-- [ ] 1. Set up project and data layer
-  - [ ] 1.1 Configure dependencies and project layout
+- [x] 1. Set up project and data layer
+  - [x] 1.1 Configure dependencies and project layout
     - Add FastAPI, SQLAlchemy 2.x, Alembic, psycopg, Pydantic settings, pytest, Hypothesis, and testcontainers to `pyproject.toml`
     - Create packages `fynsys_py/domain`, `fynsys_py/services`, `fynsys_py/repositories`, `fynsys_py/api`
     - Load the PostgreSQL URL from an environment variable
     - _Requirements: 7.1_
 
-  - [ ] 1.2 Define SQLAlchemy models and Alembic migration
+  - [x] 1.2 Define SQLAlchemy models and Alembic migration
     - Create tables `account`, `journal_entry`, `journal_line`, `reconciliation`, `adjustment`, `exchange_rate`, `unit_price`, `investment_lot`, and `receipt`
     - Add `currency`, `is_investment`, and `is_cash` to `account`, and `foreign_amount` and `exchange_rate` to `journal_line`
     - Add a check constraint that `is_cash` and `is_investment` are true only for Asset accounts
     - Add unique constraint on `account.code`, unique constraints on `exchange_rate` (currency, rate_date) and `unit_price` (account_id, price_date), and the check constraints from the design
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 7.2, 7.3, 9.4, 9.5_
 
-  - [ ] 1.3 Add immutability trigger and balance guard in the database
+  - [x] 1.3 Add immutability trigger and balance guard in the database
     - Block UPDATE and DELETE on posted `adjustment` rows, except the transition to `cancelled` with `reversal_entry_id`
     - Add a deferred constraint trigger that rejects a `journal_entry` whose debit and credit totals differ
     - _Requirements: 2.5, 5.6_
 
-  - [ ]* 1.4 Write integration tests for database constraints and triggers
+  - [x]* 1.4 Write integration tests for database constraints and triggers
     - Test the account classification rules, duplicate code rejection, duplicate exchange rate and unit price rejection, the balance guard, and the adjustment immutability trigger against a PostgreSQL test container
     - _Requirements: 1.3, 1.4, 2.5, 5.6, 7.4, 9.5_
 
-- [ ] 2. Implement Chart of Accounts and journal rules
-  - [ ] 2.1 Implement account types, classification, and account validation
+- [x] 2. Implement Chart of Accounts and journal rules
+  - [x] 2.1 Implement account types, classification, and account validation
     - Define `AccountType` and `Classification` enums
     - Implement `validate_new_account` that requires classification for Asset and Liability and rejects it for Equity, Revenue, and Expense
     - _Requirements: 1.1, 1.2, 1.3_
@@ -40,7 +40,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 1.2, 1.3**
     - Use Hypothesis to generate account types, optional classifications, and override flags; run at least 100 examples
 
-  - [ ] 2.3 Implement journal line input and classification resolution
+  - [x] 2.3 Implement journal line input and classification resolution
     - Define `LineInput` dataclass
     - Implement `resolve_line_classification` that returns the account classification by default, and the override only when `allow_override` is true and a non-blank reason exists
     - Implement `check_entry_balanced` that raises `UnbalancedEntryError` with the difference when debit and credit totals differ
@@ -61,14 +61,14 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 2.5, 2.6**
     - Generate random line lists and check acceptance equals balance and that the reported difference equals debit minus credit; run at least 100 examples
 
-- [ ] 3. Implement posting, income and expense, and period summary
-  - [ ] 3.1 Implement `post_journal_entry` and account creation service
+- [x] 3. Implement posting, income and expense, and period summary
+  - [x] 3.1 Implement `post_journal_entry` and account creation service
     - Run each write in one transaction and roll back on any failure
     - Snapshot the resolved classification onto each `journal_line`
     - Map duplicate account codes to a domain error
     - _Requirements: 1.4, 2.1, 2.5, 2.6_
 
-  - [ ] 3.2 Implement line-based posting from the journal form
+  - [x] 3.2 Implement line-based posting from the journal form
     - Accept Journal_Lines that each select any Account, with no transaction type or category field
     - Reject any Journal_Line with an amount less than or equal to zero
     - _Requirements: 3.1, 3.2, 3.4_
@@ -83,7 +83,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 3.4**
     - Generate amounts less than or equal to zero; run at least 100 examples
 
-  - [ ] 3.5 Implement `summarize_period`
+  - [x] 3.5 Implement `summarize_period`
     - Compute Revenue totals as credits minus debits and Expense totals as debits minus credits within the period
     - _Requirements: 3.3_
 
@@ -92,7 +92,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 3.3**
     - Compare `summarize_period` with a simple reference implementation over random entries; run at least 100 examples
 
-  - [ ] 3.7 Implement receipt validation and attachment during posting
+  - [x] 3.7 Implement receipt validation and attachment during posting
     - Detect file type from magic bytes (JPEG, PNG, PDF) and reject files above 5 MB or with other types
     - Load the Cloudinary connection from `CLOUDINARY_URL` in `.env`
     - Upload the receipt as an authenticated asset in folder `fynsys/receipts` before the database transaction
@@ -105,7 +105,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 10.2, 10.3, 10.4**
     - Generate byte strings with random signatures, sizes around 5 MB, and filenames with random extensions; run at least 100 examples
 
-  - [ ] 3.9 Implement inline account creation from the journal form
+  - [x] 3.9 Implement inline account creation from the journal form
     - Store the default Account_Code_Range table as configuration
     - Implement `find_similar_account` with case-insensitive matching on the trimmed name
     - Implement `propose_account` that returns the lowest unused code in the range without writing
@@ -115,7 +115,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Return a fresh proposal with `proposed_code_taken` when the proposed code was used before confirmation
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
 
-  - [ ] 3.11 Implement account search and recently used accounts
+  - [x] 3.11 Implement account search and recently used accounts
     - Implement `search_accounts` with case-insensitive contains-match on code or name, escaping `%` and `_`, exact code first, a result cap of 20, and the `cash_only` filter for `is_cash` accounts
     - Implement `recently_used_accounts` ordered by the latest `posting_date` of each account's journal lines
     - Return every account reference as an `AccountRef` object (`gl` and `account_name` together) in search, recent-account, and journal line responses
@@ -137,17 +137,17 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 11.2**
     - Generate sequences of creations with all five Account_Types; check uniqueness and range membership; run at least 100 examples
 
-- [ ] 4. Checkpoint: posting layer
+- [x] 4. Checkpoint: posting layer
   - Ensure all tests pass for tasks 1 to 3. Ask the user if questions arise.
 
-- [ ] 5. Implement currency and exchange rates
-  - [ ] 5.1 Implement exchange rate storage and lookup
+- [x] 5. Implement currency and exchange rates
+  - [x] 5.1 Implement exchange rate storage and lookup
     - Implement `save_exchange_rate` with the default rate date set to the system date, and reject a duplicate (currency, rate_date)
     - Implement `get_exchange_rate` that raises `MissingRateError` when no rate exists for that date
     - Implement `to_foreign_amount` that divides an IDR amount by the rate and quantizes to 6 decimals with ROUND_HALF_UP
     - _Requirements: 7.3, 7.4, 7.5, 7.7_
 
-  - [ ] 5.2 Convert IDR lines on foreign currency accounts during posting
+  - [x] 5.2 Convert IDR lines on foreign currency accounts during posting
     - In `post_journal_entry`, compute and store `foreign_amount` for each line on a Foreign_Currency_Account using the rate of the posting date
     - Reject the whole Journal_Entry when no rate exists for that date
     - _Requirements: 7.2, 7.6, 7.7_
@@ -157,8 +157,8 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 7.6**
     - Generate IDR amounts and positive rates; check that `foreign_amount × rate` is within the rounding tolerance of the IDR amount; run at least 100 examples
 
-- [ ] 6. Implement reconciliation and adjustments
-  - [ ] 6.1 Implement book balance, difference, and status functions
+- [x] 6. Implement reconciliation and adjustments
+  - [x] 6.1 Implement book balance, difference, and status functions
     - `book_balance` returns debit sum minus credit sum up to the as-of date, for Asset accounts
     - `reconciliation_difference` returns external minus book
     - `reconciliation_status` returns reconciled only when the difference is zero
@@ -174,7 +174,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - **Validates: Requirements 4.2, 4.3, 4.4**
     - Generate random external and book balances; run at least 100 examples
 
-  - [ ] 6.4 Implement `create_adjustment`, `cancel_adjustment`, and adjustment listing
+  - [x] 6.4 Implement `create_adjustment`, `cancel_adjustment`, and adjustment listing
     - Require non-blank Investigation_Notes and an unreconciled reconciliation
     - Post the entry for the difference: debit the Asset account when the difference is positive, credit it when negative, and use the offset account on the opposite side
     - Link the adjustment to the journal entry and recalculate the reconciliation after posting
@@ -201,8 +201,8 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Test that an adjustment is allowed only while unreconciled, that a posted adjustment cannot be updated or deleted, and that the adjustment list shows all required fields
     - _Requirements: 5.1, 5.6, 5.8_
 
-- [ ] 7. Implement Balance Sheet
-  - [ ] 7.1 Implement `build_balance_sheet`
+- [x] 7. Implement Balance Sheet
+  - [x] 7.1 Implement `build_balance_sheet`
     - Group assets and liabilities by each line's classification, including overrides
     - Compute equity as equity accounts plus period result (Revenue minus Expense)
     - Compute `is_balanced` and `imbalance`
@@ -227,8 +227,8 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Inject unbalanced data and verify `is_balanced` is false and `imbalance` shows the difference
     - _Requirements: 6.5_
 
-- [ ] 8. Implement foreign currency revaluation
-  - [ ] 8.1 Implement `revaluation_plan` and `post_revaluation`
+- [x] 8. Implement foreign currency revaluation
+  - [x] 8.1 Implement `revaluation_plan` and `post_revaluation`
     - For each non-investment Foreign_Currency_Account, compute target IDR as foreign balance times the rate on the revaluation date, and the difference against the IDR book balance
     - Reject the whole run with `MissingRateError` when any currency has no rate on that date
     - Post one Journal_Entry per account with a non-zero difference, against the user-selected exchange difference account, on the side that offsets the difference
@@ -243,27 +243,27 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Verify that a revaluation on a date with no rate for a currency is rejected and that no Journal_Entry is posted
     - _Requirements: 8.5_
 
-- [ ] 9. Implement investment purchase and valuation
-  - [ ] 9.1 Implement `record_investment_purchase` and lot storage
+- [x] 9. Implement investment purchase and valuation
+  - [x] 9.1 Implement `record_investment_purchase` and lot storage
     - Require a Unit_Price and Exchange_Rate on the purchase date
     - Compute units as Acquisition_Cost divided by the product of Unit_Price and Exchange_Rate, quantized to 6 decimals
     - Post Dr investment (Acquisition_Cost), Dr fee expense (Transaction_Fee), Cr cash (sum of both) in one transaction, and store the Investment_Lot
     - Reject amounts where Acquisition_Cost is less than or equal to zero or Transaction_Fee is less than zero
     - _Requirements: 9.1, 9.2, 9.3, 9.7_
 
-  - [ ] 9.2 Implement `save_unit_price`
+  - [x] 9.2 Implement `save_unit_price`
     - Default `price_date` to the system date
     - Reject a duplicate (account, price_date) and keep the existing price
     - _Requirements: 9.4, 9.5_
 
-  - [ ] 9.3 Implement `valuate_investment` with price and currency effects
+  - [x] 9.3 Implement `valuate_investment` with price and currency effects
     - Compute Market_Value per lot as units times Unit_Price times Exchange_Rate on the valuation date
     - Compute Unrealized_Gain as Market_Value minus Acquisition_Cost
     - Compute price effect as units times (valuation Unit_Price minus purchase Unit_Price) times the valuation rate, and currency effect as the remainder
     - Reject the valuation when a Unit_Price or Exchange_Rate is missing on the valuation date
     - _Requirements: 9.6, 9.7, 9.8_
 
-  - [ ] 9.4 Implement `post_investment_valuation`
+  - [x] 9.4 Implement `post_investment_valuation`
     - Compute the difference between total Market_Value and the IDR book balance of the investment account
     - Return no entry when the difference is zero
     - Otherwise post Dr investment and Cr gain-loss account for a positive difference, and the reverse for a negative difference
@@ -293,11 +293,11 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Verify that a Unit_Price saved without a date uses the system date, that a duplicate price date is rejected, and that a fee is posted to the expense account only
     - _Requirements: 9.1, 9.4, 9.5_
 
-- [ ] 10. Checkpoint: revaluation, investment, and balance sheet
+- [x] 10. Checkpoint: revaluation, investment, and balance sheet
   - Ensure all tests pass for tasks 5 to 9. Ask the user if questions arise.
 
-- [ ] 11. Implement API layer
-  - [ ] 11.1 Implement routers for accounts, postings, and period summary
+- [x] 11. Implement API layer
+  - [x] 11.1 Implement routers for accounts, postings, and period summary
     - Expose endpoints for creating accounts, account search (`GET /accounts/search`), posting journal entries from lines, and the period summary
     - Map domain errors to the error shape `{"error", "message", "details"}` with the status codes in the design
     - Validate request bodies with Pydantic models
@@ -305,7 +305,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Use a two-step API for inline accounts: one call returns the proposed code, and a second call posts with `confirmed: true`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.6, 3.3, 3.4, 10.1, 10.8, 11.1, 11.2, 11.4_
 
-  - [ ] 11.2 Implement routers for reconciliation, adjustments, currency, revaluation, investment, and balance sheet
+  - [x] 11.2 Implement routers for reconciliation, adjustments, currency, revaluation, investment, and balance sheet
     - Expose endpoints to save exchange rates and unit prices, start a reconciliation, enter the external balance, create and cancel adjustments, list adjustments, run revaluation, record investment purchases, post investment valuation, and request the balance sheet
     - _Requirements: 4.1, 4.2, 5.1, 5.7, 5.8, 6.1, 7.3, 8.3, 9.1, 9.4, 9.9_
 
@@ -313,7 +313,7 @@ Tasks build the system from the data layer up. Pure domain rules come first so t
     - Test status codes and error codes for the main flows, including rejected adjustments, missing rates, duplicate prices, and balance sheet warnings
     - _Requirements: 1.2, 1.4, 5.3, 6.5, 7.4, 7.7, 8.5, 9.5, 9.7_
 
-- [ ] 12. Final checkpoint
+- [x] 12. Final checkpoint
   - Ensure all required and optional tests pass, and that the end-to-end flow works: create accounts including a USD savings account and an index investment account, save exchange rates and unit prices, post income and expense, reconcile, adjust, cancel, revalue savings, buy index units, post a valuation, and view the balance sheet. Ask the user if questions arise.
 
 ## Notes

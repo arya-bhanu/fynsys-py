@@ -1,2 +1,9 @@
-.venv
+.venv/
+venv/
 .env
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+.kiro
